@@ -1,8 +1,8 @@
 from fastapi import APIRouter, Path, status, Depends, HTTPException
 from typing import Annotated
 from sqlalchemy.orm import Session
-from model.Todos import Todos
-from model.TodoRequest import TodoRequest
+from model.entities.Todos import Todos
+from model.schemas.TodosRequest import TodoRequest
 from database import SessionLocal
 
 router = APIRouter()

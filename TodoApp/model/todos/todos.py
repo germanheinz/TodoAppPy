@@ -1,5 +1,5 @@
 from database   import Base
-from sqlalchemy import Column, Integer, String, Boolean
+from sqlalchemy import Column, ForeignKey, Integer, String, Boolean
 
 class Todos(Base):
     __tablename__ = 'todos'
@@ -8,3 +8,4 @@ class Todos(Base):
     title       = Column(String,  index=True)
     description = Column(String,  index=True)
     completed   = Column(Boolean, default=False)
+    owner_id    = Column(Integer,  ForeignKey("users.id") ,index=True)
