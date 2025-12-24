@@ -1,9 +1,10 @@
-from fastapi import APIRouter, Path, status, Depends, HTTPException
-from typing import Annotated
+from fastapi        import APIRouter, Path, status, Depends, HTTPException
+from typing         import Annotated
 from sqlalchemy.orm import Session
-from model.entities.Todos import Todos
-from model.schemas.TodosRequest import TodoRequest
-from database import SessionLocal
+
+from database      import SessionLocal
+from model.schemas.todos_request import TodoRequest
+from model.todos   import todos
 
 router = APIRouter()
 
@@ -18,12 +19,12 @@ db_dependency = Annotated[Session, Depends(get_db)]
 
 @router.get("/")
 async def read_all(db: db_dependency):
-    todos = db.query(Todos).all()
+    todos = db.query(todos).all()
     return todos
 
 @router.get("/todo/{todoId}", status_code=status.HTTP_200_OK)
 async def getTodoById(db: db_dependency, todoId: int = Path(gt=0)):
-    todo = db.query(Todos).filter(Todos.id == todoId).first()
+    todo = db.query(todos).filter(todos.id == todoId).first()
     if todo is not None:
         return todo
     raise HTTPException(status_code=404, detail="Todo not found")
@@ -38,7 +39,7 @@ async def createTodo(db: db_dependency, todoRequest: TodoRequest):
 
 @router.put("/todo/{todoId}", status_code=status.HTTP_204_NO_CONTENT)
 async def updateTodo(db: db_dependency, todoId: int = Path(gt=0), todoRequest: TodoRequest = ...):
-    todo = db.query(Todos).filter(Todos.id == todoId).first()
+    todo = db.query(todos).filter(todos.id == todoId).first()
     if todo is not None:
         todo.title       = todoRequest.title
         todo.description = todoRequest.description
@@ -52,7 +53,7 @@ async def updateTodo(db: db_dependency, todoId: int = Path(gt=0), todoRequest: T
 
 @router.delete("/todo/{todoId}", status_code=status.HTTP_204_NO_CONTENT)
 async def deleteTodo(db: db_dependency, todoId: int = Path(gt=0)):
-    todo = db.query(Todos).filter(Todos.id == todoId).first()
+    todo = db.query(todos).filter(todos.id == todoId).first()
     if todo is not None:
         db.delete(todo)
         db.commit()
