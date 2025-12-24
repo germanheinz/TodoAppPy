@@ -1,12 +1,11 @@
-from fastapi        import APIRouter, Path, status, Depends, HTTPException
-from typing         import Annotated
-from sqlalchemy.orm import Session
-
-from database      import SessionLocal
+from fastapi                     import APIRouter, Path, status, Depends, HTTPException
+from typing                      import Annotated
+from sqlalchemy.orm              import Session
+from database                    import SessionLocal
 from model.schemas.todos_request import TodoRequest
-from model.todos   import todos
+from model.todos                 import todos
 
-router = APIRouter()
+router = APIRouter(prefix="/todos", tags=["todos"])
 
 def get_db():
     db = SessionLocal()
@@ -38,13 +37,15 @@ async def createTodo(db: db_dependency, todoRequest: TodoRequest):
     return new_todo
 
 @router.put("/todo/{todoId}", status_code=status.HTTP_204_NO_CONTENT)
-async def updateTodo(db: db_dependency, todoId: int = Path(gt=0), todoRequest: TodoRequest = ...):
+async def updateTodo(
+    db: db_dependency, todoId: int = Path(gt=0), todoRequest: TodoRequest = ...
+):
     todo = db.query(todos).filter(todos.id == todoId).first()
     if todo is not None:
-        todo.title       = todoRequest.title
+        todo.title = todoRequest.title
         todo.description = todoRequest.description
-        todo.pripority   = todoRequest.pripority
-        todo.completed   = todoRequest.completed
+        todo.pripority = todoRequest.pripority
+        todo.completed = todoRequest.completed
         db.commit()
         db.refresh(todo)
         return todo
