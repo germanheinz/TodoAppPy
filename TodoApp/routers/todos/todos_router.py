@@ -19,18 +19,27 @@ db_dependency = Annotated[Session, Depends(get_db)]
 user_dependency = Annotated[dict, Depends(getUserbyToken)]
 
 @router.get("/")
-async def read_all(db: db_dependency):
-    todos = db.query(todos).all()
-    return todos
+async def read_all(user: user_dependency, db: db_dependency):
+    if(user is None):
+          raise HTTPException(status_code=401, detail="Unauthorized")
+       
+    return db.query(Todos).filter(Todos.owner_id == user["id"]).all()
 
-@router.get("/todo/{todoId}", status_code=status.HTTP_200_OK)
-async def getTodoById(db: db_dependency, todoId: int = Path(gt=0)):
-    todo = db.query(todos).filter(todos.id == todoId).first()
+@router.get("/{todoId}", status_code=status.HTTP_200_OK)
+async def getTodoById(user: user_dependency, db: db_dependency, todoId: int = Path(gt=0)):
+        
+    if(user is None):
+        raise HTTPException(status_code=401, detail="Unauthorized")
+    
+    todo = db.query(Todos).filter(Todos.id == todoId)\
+                          .filter(Todos.owner_id == user["id"]).first()
+    
+
     if todo is not None:
         return todo
     raise HTTPException(status_code=404, detail="Todo not found")
 
-@router.post("/todo/", status_code=status.HTTP_201_CREATED)
+@router.post("/", status_code=status.HTTP_201_CREATED)
 async def createTodo(user: user_dependency, db: db_dependency, todoRequest: TodoRequest):
     
     if(user is None):
@@ -42,11 +51,17 @@ async def createTodo(user: user_dependency, db: db_dependency, todoRequest: Todo
     db.refresh(new_todo)
     return new_todo
 
-@router.put("/todo/{todoId}", status_code=status.HTTP_204_NO_CONTENT)
+@router.put("/{todoId}", status_code=status.HTTP_204_NO_CONTENT)
 async def updateTodo(
-    db: db_dependency, todoId: int = Path(gt=0), todoRequest: TodoRequest = ...
+    user: user_dependency, db: db_dependency, todoId: int = Path(gt=0), todoRequest: TodoRequest = ...
 ):
-    todo = db.query(todos).filter(todos.id == todoId).first()
+    
+    if(user is None):
+        raise HTTPException(status_code=401, detail="Unauthorized")
+     
+    todo = db.query(Todos).filter(Todos.id == todoId)\
+                          .filter(Todos.owner_id == user.get('id')).first()
+    
     if todo is not None:
         todo.title = todoRequest.title
         todo.description = todoRequest.description
@@ -58,9 +73,14 @@ async def updateTodo(
     raise HTTPException(status_code=404, detail="Todo not found")
 
 
-@router.delete("/todo/{todoId}", status_code=status.HTTP_204_NO_CONTENT)
-async def deleteTodo(db: db_dependency, todoId: int = Path(gt=0)):
-    todo = db.query(todos).filter(todos.id == todoId).first()
+@router.delete("/{todoId}", status_code=status.HTTP_204_NO_CONTENT)
+async def deleteTodo(user: user_dependency, db: db_dependency, todoId: int = Path(gt=0)):
+   
+    if(user is None):
+        raise HTTPException(status_code=401, detail="Unauthorized")
+     
+    todo = db.query(Todos).filter(Todos.id == todoId)\
+                          .filter(Todos.owner_id == user.get('id')).first()
     if todo is not None:
         db.delete(todo)
         db.commit()

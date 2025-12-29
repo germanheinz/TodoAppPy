@@ -6,7 +6,7 @@ from repositories.auth_repository import create_user
 
 from datetime           import timedelta, datetime
 
-from http.client       import HTTPException
+from fastapi import HTTPException, status
 
 from sqlalchemy.orm    import Session
 from typing_extensions import Annotated
@@ -28,6 +28,7 @@ def login_for_access_token(db: Session, form_data):
     token = create_access_token(
         username=user.username,
         user_id=user.id,
+        user_role=user.role,
         expires_delta=timedelta(minutes=30)
     )
     return {"access_token": token, "token_type": "bearer"}
@@ -48,19 +49,21 @@ def authenticate_user(db: Session, username: str, password: str):
     return user
 
 
-def create_access_token(username: str, user_id: int, expires_delta: timedelta):
-    encode = {"sub": username, "id": user_id}
+
+def create_access_token(username: str, user_id: int, user_role: str, expires_delta: timedelta):
+    encode = {"sub": username, "id": user_id, "role": user_role}
     expires = datetime.utcnow() + expires_delta
     encode.update({"exp": expires})
-
     return jwt.encode(encode, SECRET_KEY, algorithm=ALGORITHM)
 
 
 def getUserbyToken(token: Annotated[str, Depends(oauth2_bearer)]):
     try:
         payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
-        username: str = payload.get("sub")
-        user_id: int = payload.get("id")
+        
+        username: str  = payload.get("sub")
+        user_id: int   = payload.get("id")
+        user_role: str = payload.get("role")
 
         if username is None or user_id is None:
             raise HTTPException(
@@ -68,7 +71,7 @@ def getUserbyToken(token: Annotated[str, Depends(oauth2_bearer)]):
                 detail="could not validate User",
             )
 
-        return {"username": username, "id": user_id}
+        return {"username": username, "id": user_id, "user_role": user_role}
 
     except JWTError:
         raise HTTPException(
