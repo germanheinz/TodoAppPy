@@ -4,8 +4,7 @@ from fastapi.security  import OAuth2PasswordBearer
 from model.schemas.user_request import UserRequest
 from repositories.auth_repository import create_user
 
-from datetime           import timedelta
-import datetime
+from datetime           import timedelta, datetime
 
 from http.client       import HTTPException
 
@@ -36,7 +35,7 @@ def login_for_access_token(db: Session, form_data):
 
 def register_user(db: Session, user_request: UserRequest):
     user_data = user_request.model_dump()
-    user_data["password"] = brycpt_context.hash(user_data["password"])
+    user_data["hashed_password"] = brycpt_context.hash(user_data.pop("password"))
     user = create_user(db, user_data)
     return user
 
@@ -69,7 +68,7 @@ def getUserbyToken(token: Annotated[str, Depends(oauth2_bearer)]):
                 detail="could not validate User",
             )
 
-        return {"username": username, "user_id": user_id}
+        return {"username": username, "id": user_id}
 
     except JWTError:
         raise HTTPException(
