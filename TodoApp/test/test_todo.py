@@ -1,31 +1,42 @@
-from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
-from sqlalchemy.ext.declarative import declarative_base
-from ..main import app
+from ..routers.todos.todos_router import get_db
+from ..services.auth.auth_service import getUserbyToken
 
+from ..main     import app
 from ..database import Base
+from .utils     import *
 
-SQLALCHEMY_TEST_DATABASE_URL = "sqlite:///./testapp.db"
-
-engine = create_engine(
-    SQLALCHEMY_TEST_DATABASE_URL, connect_args={"check_same_thread": False}
-)
-
-TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+app.dependency_overrides[get_db]         = override_get_db
+app.dependency_overrides[getUserbyToken] = override_get_current_user
 
 Base.metadata.create_all(bind=engine)
 
-def override_get_db():
-    db = TestingSessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
-
-client = TestClient(app)
-
-def get_all():
+def test_read_all_authenticated(test_todo):
     resp = client.get("/todos")
     assert resp.status_code == 200
-    return resp.json()
+    assert resp.json() == [
+        {
+            "id": test_todo.id,
+            "title": "Testing the endpoint",
+            "description": "This is a test todo item",
+            "priority": 1,
+            "completed": False,
+            "owner_id": 1,
+        }
+    ]
+
+def test_read_one_authenticated(test_todo):
+    resp = client.get(f"/todos/{test_todo.id}")
+    assert resp.status_code == 200
+    assert resp.json() == {
+        "id": test_todo.id,
+        "title": "Testing the endpoint",
+        "description": "This is a test todo item",
+        "priority": 1,
+        "completed": False,
+        "owner_id": 1,
+    }
+
+def test_read_one_authenticated_not_found():
+    resp = client.get("/todos/todo/999")
+    assert resp.status_code == 404
+    assert resp.json() == {"detail": "Not Found"}
