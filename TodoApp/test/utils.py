@@ -1,7 +1,7 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, text
 from sqlalchemy.orm import sessionmaker
 
 from ..model.todos.todos import Todos
@@ -25,22 +25,21 @@ def override_get_db():
 
 @pytest.fixture
 def test_todo():
-    db = TestingSessionLocal()
+  
     todo = Todos(
-        id=1,
         title="Testing the endpoint",
         description="This is a test todo item",
         priority=1,
         completed=False,
         owner_id=1,
     )
+    db = TestingSessionLocal()
     db.add(todo)
     db.commit()
-    db.refresh(todo)
     yield todo
-    db.delete(todo)
-    db.commit()
-    db.close()
+    with engine.connect() as connection:
+        connection.execute(text("DELETE FROM todos;"))
+        connection.commit()
 
 def override_get_current_user():
     return {"id": 1, "username": "testuser", "user_role": "user"}
