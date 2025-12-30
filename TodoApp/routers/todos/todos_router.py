@@ -1,10 +1,10 @@
 from fastapi                     import APIRouter, Path, status, Depends, HTTPException
 from typing                      import Annotated
 from sqlalchemy.orm              import Session
-from database                    import SessionLocal
-from model.schemas.todos_request import TodoRequest
-from services.auth.auth_service  import getUserbyToken  
-from model.todos.todos import Todos
+from ...database                    import SessionLocal
+from ...model.schemas.todos_request import TodoRequest
+from ...services.auth.auth_service  import getUserbyToken  
+from ...model.todos.todos import Todos
 
 router = APIRouter(prefix="/todos", tags=["todos"])
 

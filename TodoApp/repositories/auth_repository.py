@@ -1,4 +1,4 @@
-from model.users.users import Users
+from ..model.users.users import Users
 from sqlalchemy.orm import Session
 
 

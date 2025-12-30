@@ -2,9 +2,9 @@ from fastapi                     import APIRouter, Path, status, Depends, HTTPEx
 from typing                      import Annotated
 from pydantic import BaseModel
 from sqlalchemy.orm              import Session
-from database                    import SessionLocal
-from services.auth.auth_service  import getUserbyToken  
-from model.users.users           import Users
+from ...database                    import SessionLocal
+from ...services.auth.auth_service  import getUserbyToken  
+from ...model.users.users           import Users
 from passlib.context   import CryptContext
 
 class UserVerification(BaseModel):

@@ -1,8 +1,8 @@
 from fastapi           import Depends, status
 from fastapi.security  import OAuth2PasswordBearer
 
-from model.schemas.user_request import UserRequest
-from repositories.auth_repository import create_user
+from ...model.schemas.user_request import UserRequest
+from ...repositories.auth_repository import create_user
 
 from datetime           import timedelta, datetime
 
@@ -11,12 +11,12 @@ from fastapi import HTTPException, status
 from sqlalchemy.orm    import Session
 from typing_extensions import Annotated
 
-from model.users.users import Users
+from ...model.users.users import Users
 
 from passlib.context   import CryptContext
 from jose              import JWTError, jwt
 
-from config.config     import SECRET_KEY, ALGORITHM
+from ...config.config     import SECRET_KEY, ALGORITHM
 
 brycpt_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 oauth2_bearer = OAuth2PasswordBearer(tokenUrl="auth/token")

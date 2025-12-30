@@ -1,11 +1,11 @@
 from fastapi import FastAPI
-from database import Base, engine
+from .database import Base, engine
 
-from routers.auth.auth_router   import router as auth_router
-from routers.todos.todos_router import router as todos_router
-from routers.admin.admin_router import admin_router as admin_router
+from .routers.auth.auth_router   import router as auth_router
+from .routers.todos.todos_router import router as todos_router
+from .routers.admin.admin_router import admin_router as admin_router
 
-from routers.users.users_router import user_router
+from .routers.users.users_router import user_router
 
 app = FastAPI()
 

@@ -1,15 +1,15 @@
 from fastapi                    import APIRouter, Depends, status
 from fastapi.security           import OAuth2PasswordRequestForm, OAuth2PasswordBearer
 
-from database                   import SessionLocal
+from ...database                   import SessionLocal
 
 from sqlalchemy.orm             import Session
 from typing_extensions          import Annotated
 
-from model.schemas.user_request import UserRequest
-from model.schemas.token        import Token
+from ...model.schemas.user_request import UserRequest
+from ...model.schemas.token        import Token
 
-from services.auth.auth_service import register_user, login_for_access_token
+from ...services.auth.auth_service import register_user, login_for_access_token
 from passlib.context            import CryptContext
 
 

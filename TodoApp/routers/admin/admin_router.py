@@ -2,15 +2,15 @@ from http.client import HTTPException
 from fastapi                    import APIRouter, Depends, status
 from fastapi.security           import OAuth2PasswordBearer
 
-from database                   import SessionLocal
+from ...database                   import SessionLocal
 
 from sqlalchemy.orm             import Session
 from typing_extensions          import Annotated
 
-from model.schemas.user_request import UserRequest
-from model.todos.todos          import Todos
+from ...model.schemas.user_request import UserRequest
+from ...model.todos.todos          import Todos
 
-from services.auth.auth_service  import getUserbyToken as getCurrentUserByToken
+from ...services.auth.auth_service  import getUserbyToken as getCurrentUserByToken
 from passlib.context             import CryptContext
 
 
