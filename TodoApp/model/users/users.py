@@ -14,3 +14,4 @@ class Users(Base):
     hashed_password = Column(String, nullable=False)
     is_active       = Column(Boolean, default=True)
     role            = Column(String, default="user")
+    phone_number    = Column(String)
